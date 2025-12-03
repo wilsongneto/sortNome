@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteador de Nomes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 25px;
+        }
+
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px;
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #2575fc;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .input-area {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px 0 0 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6a11cb;
+        }
+
+        button {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 10px 10px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .names-list {
+            height: 250px;
+            overflow-y: auto;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .name-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background-color: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #2575fc;
+            transition: all 0.2s;
+        }
+
+        .name-item:hover {
+            background-color: #eef2ff;
+            transform: translateX(5px);
+        }
+
+        .remove-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: #ff3742;
+            transform: scale(1.1);
+        }
+
+        .result-area {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(to bottom, #f8f9ff, #eef2ff);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .result-name {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #2575fc;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .highlight {
+            animation: highlight 0.8s ease;
+            color: #6a11cb;
+            transform: scale(1.1);
+        }
+
+        @keyframes highlight {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1.1); }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .sortear-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+        }
+
+        .limpar-btn {
+            background: #ffa502;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2575fc;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SORTEADOR DE NOMES</h1>
+            <p class="subtitle">Adicione os nomes à lista e clique em "Sortear" para selecionar um aleatoriamente</p>
+        </header>
+        
+        <div class="content">
+            <div class="left-panel">
+                <h2 class="panel-title">Adicionar Nomes</h2>
+                
+                <div class="input-area">
+                    <input type="text" id="nameInput" placeholder="Digite um nome para adicionar à lista...">
+                    <button id="addBtn">Adicionar</button>
+                </div>
+                
+                <h2 class="panel-title">Lista de Nomes</h2>
+                <div class="names-list" id="namesList">
+                    <!-- Nomes serão inseridos aqui via JavaScript -->
+                    <div class="empty-message">Nenhum nome adicionado ainda. Adicione nomes acima.</div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="sorteadosCount">0</div>
+                        <div class="stat-label">Sorteados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="restantesCount">0</div>
+                        <div class="stat-label">Restantes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <h2 class="panel-title">Resultado do Sorteio</h2>
+                
+                <div class="result-area">
+                    <div class="result-label">Nome Sorteado:</div>
+                    <div class="result-name" id="resultName">-</div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn sortear-btn" id="sortearBtn">Sortear Nome</button>
+                    <button class="control-btn limpar-btn" id="limparBtn">Limpar Lista</button>
+                </div>
+                
+                <div style="margin-top: 25px; font-size: 0.9rem; color: #777; line-height: 1.5;">
+                    <p><strong>Instruções:</strong></p>
+                    <ol style="padding-left: 20px; margin-top: 8px;">
+                        <li>Digite um nome no campo e clique em "Adicionar"</li>
+                        <li>Repita até ter todos os nomes desejados na lista</li>
+                        <li>Clique em "Sortear Nome" para escolher um aleatoriamente</li>
+                        <li>Nomes sorteados são removidos automaticamente da lista</li>
+                        <li>Use "Limpar Lista" para recomeçar</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const nameInput = document.getElementById('nameInput');
+        const addBtn = document.getElementById('addBtn');
+        const namesList = document.getElementById('namesList');
+        const sortearBtn = document.getElementById('sortearBtn');
+        const limparBtn = document.getElementById('limparBtn');
+        const resultName = document.getElementById('resultName');
+        const totalCount = document.getElementById('totalCount');
+        const sorteadosCount = document.getElementById('sorteadosCount');
+        const restantesCount = document.getElementById('restantesCount');
+        
+        // Array para armazenar os nomes
+        let names = [];
+        let sortedNames = [];
+        
+        // Carregar dados do localStorage se existirem
+        function loadFromLocalStorage() {
+            const savedNames = localStorage.getItem('sorteadorNomes');
+            const savedSorted = localStorage.getItem('sorteadorSorteados');
+            
+            if (savedNames) {
+                names = JSON.parse(savedNames);
+                renderNamesList();
+            }
+            
+            if (savedSorted) {
+                sortedNames = JSON.parse(savedSorted);
+                updateStats();
+            }
+        }
+        
+        // Salvar dados no localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('sorteadorNomes', JSON.stringify(names));
+            localStorage.setItem('sorteadorSorteados', JSON.stringify(sortedNames));
+        }
+        
+        // Atualizar estatísticas
+        function updateStats() {
+            totalCount.textContent = names.length + sortedNames.length;
+            sorteadosCount.textContent = sortedNames.length;
+            restantesCount.textContent = names.length;
+        }
+        
+        // Adicionar nome à lista
+        function addName() {
+            const name = nameInput.value.trim();
+            
+            if (name === '') {
+                alert('Por favor, digite um nome válido.');
+                return;
+            }
+            
+            // Verificar se o nome já existe
+            if (names.includes(name) || sortedNames.includes(name)) {
+                alert('Este nome já está na lista.');
+                return;
+            }
+            
+            // Adicionar ao array
+            names.push(name);
+            
+            // Limpar o campo de entrada
+            nameInput.value = '';
+            
+            // Atualizar a lista e estatísticas
+            renderNamesList();
+            updateStats();
+            saveToLocalStorage();
+            
+            // Dar foco novamente ao campo de entrada
+            nameInput.focus();
+        }
+        
+        // Remover nome da lista
+        function removeName(index) {
+            names.splice(index, 1);
+            renderNamesList();
+            updateStats();
+            saveToLocalStorage();
+        }
+        
+        // Renderizar a lista de nomes
+        function renderNamesList() {
+            // Limpar a lista atual
+            namesList.innerHTML = '';
+            
+            // Se não houver nomes, mostrar mensagem
+            if (names.length === 0) {
+                namesList.innerHTML = '<div class="empty-message">Nenhum nome adicionado ainda. Adicione nomes acima.</div>';
+                return;
+            }
+            
+            // Adicionar cada nome à lista
+            names.forEach((name, index) => {
+                const nameElement = document.createElement('div');
+                nameElement.className = 'name-item';
+                nameElement.innerHTML = `
+                    <span>${name}</span>
+                    <button class="remove-btn" data-index="${index}">×</button>
+                `;
+                
+                // Adicionar evento de clique para remover
+                const removeBtn = nameElement.querySelector('.remove-btn');
+                removeBtn.addEventListener('click', () => removeName(index));
+                
+                namesList.appendChild(nameElement);
+            });
+        }
+        
+        // Sortear um nome aleatório
+        function sortearNome() {
+            // Verificar se há nomes disponíveis
+            if (names.length === 0) {
+                alert('Não há nomes para sortear. Adicione alguns nomes primeiro.');
+                return;
+            }
+            
+            // Selecionar um índice aleatório
+            const randomIndex = Math.floor(Math.random() * names.length);
+            const selectedName = names[randomIndex];
+            
+            // Remover o nome sorteado da lista
+            names.splice(randomIndex, 1);
+            
+            // Adicionar à lista de sorteados
+            sortedNames.push(selectedName);
+            
+            // Atualizar a lista e estatísticas
+            renderNamesList();
+            updateStats();
+            saveToLocalStorage();
+            
+            // Mostrar o resultado com animação
+            resultName.textContent = selectedName;
+            resultName.classList.add('highlight');
+            
+            // Remover a classe de destaque após a animação
+            setTimeout(() => {
+                resultName.classList.remove('highlight');
+            }, 800);
+        }
+        
+        // Limpar todas as listas
+        function limparLista() {
+            if (names.length === 0 && sortedNames.length === 0) {
+                alert('Não há nomes para limpar.');
+                return;
+            }
+            
+            const confirmar = confirm('Tem certeza que deseja limpar todas as listas? Esta ação não pode ser desfeita.');
+            
+            if (confirmar) {
+                names = [];
+                sortedNames = [];
+                
+                resultName.textContent = '-';
+                resultName.classList.remove('highlight');
+                
+                renderNamesList();
+                updateStats();
+                saveToLocalStorage();
+            }
+        }
+        
+        // Event Listeners
+        addBtn.addEventListener('click', addName);
+        
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addName();
+            }
+        });
+        
+        sortearBtn.addEventListener('click', sortearNome);
+        limparBtn.addEventListener('click', limparLista);
+        
+        // Inicializar o aplicativo
+        loadFromLocalStorage();
+        updateStats();
+        
+        // Dar foco ao campo de entrada ao carregar a página
+        window.addEventListener('load', () => {
+            nameInput.focus();
+        });
+    </script>
+</body>
+</html>
